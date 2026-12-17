@@ -1,0 +1,33 @@
+# ADR-NNNN: <Decision title>
+
+| | |
+|---|---|
+| **Status** | Proposed / Accepted / Rejected / Superseded by ADR-NNNN |
+| **Date** | YYYY-MM-DD |
+| **Deciders** | <roles> |
+| **Related** | REQ-NNN · spec · ADR-NNNN |
+
+## Context
+<The problem, the forces and constraints (scale, team skills, budget, compliance, timeline), and why a decision is needed now.>
+
+## Options considered
+
+### Option 1: <name>
+- **Pros:** …
+- **Cons:** …
+- **Cost / effort:** …
+- **Risk:** …
+
+### Option 2: <name>
+- **Pros:** …
+- **Cons:** …
+- **Cost / effort:** …
+- **Risk:** …
+
+## Decision
+<Chosen option, and why it wins against the constraints above.>
+
+## Consequences
+- **Positive:** …
+- **Negative / trade-offs:** …
+- **Follow-ups:** <tasks, migrations, docs, REQs affected>
