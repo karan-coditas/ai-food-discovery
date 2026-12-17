@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft — not confirmed with client |
-| **Source** | `Dabba discovery call.docx` (auto transcript, about 5 min, ended early, call date not stated in the file; to be filed under `docs/00-client-inputs/`) and [`../dabba-brd-plan.md`](../dabba-brd-plan.md) |
+| **Source** | `Dabba discovery call.docx` (auto transcript, about 5 min, ended early, call date not stated in the file; to be filed under `docs/00-client-inputs/`) and [`../01-discovery/2026-12-17-dabba-discovery.md`](../01-discovery/2026-12-17-dabba-discovery.md) |
 | **Owner** | Client founder / product owner |
 | **Last updated** | 2026-12-17 |
 | **Purpose** | Full requirement set for the Customer, Cook, Rider and Ops / Finance apps, with business rules, edge cases and the POC vs Full split. Input to `/ba-phase-review` and `/brd-module-splitter` |
@@ -33,7 +33,7 @@
 
 ### 0.3 Conventions
 
-- **IDs from the short plan keep their meaning.** CU-01..12, CK-01..06, RD-01..05, OP-01..04, FN-01..03 and BR-01..08 mean the same as in [`dabba-brd-plan.md`](../dabba-brd-plan.md). New items continue the numbering.
+- **IDs from the short plan keep their meaning.** CU-01..12, CK-01..06, RD-01..05, OP-01..04, FN-01..03 and BR-01..08 mean the same as in [`2026-12-17-dabba-discovery.md`](../01-discovery/2026-12-17-dabba-discovery.md). New items continue the numbering.
 - **Nothing here is confirmed by the client.** Every number the client did not state is an assumption `A-NNN` (§12), linked to a question `Q-NNN` that confirms it ([`../open-questions.md`](../open-questions.md)).
 - **Time and money units:** all times are **IST**. All money is stored as **integer paise (INR)**.
 - **Edge-case labels:** `E-NN` labels in §8 are local to this document.

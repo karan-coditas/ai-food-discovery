@@ -28,3 +28,5 @@ Every unresolved question, from any doc or skill. IDs are never reused. When a q
 | Q-022 | Support hours and outage fallback process | Ops lead | 2026-12-17 | Open | — | docs/02-brd/requirement-brd.md |
 | Q-023 | Trial size (meals) and who funds trial meals | Founder | 2026-12-17 | Open | — | docs/02-brd/requirement-brd.md |
 | Q-024 | Referral reward type and amount | Founder | 2026-12-17 | Open | — | docs/02-brd/requirement-brd.md |
+| Q-025 | Mobile delivery: device mix (Android vs iOS share, low-end devices), is app-store presence needed at launch, how deep must offline go for riders and cooks? Decides PWA vs React Native (ADR-0003) | Founder, Delivery lead | 2026-12-17 | Open | — | docs/adr/0003-mobile-app-delivery.md |
+| Q-026 | Hosting constraints: who owns the AWS account(s), region / data-residency requirement, monthly budget ceiling, RPO/RTO for the delivery window (ADR-0002) | Founder, client tech owner | 2026-12-17 | Open | — | docs/adr/0002-hosting-iac-and-environments.md |

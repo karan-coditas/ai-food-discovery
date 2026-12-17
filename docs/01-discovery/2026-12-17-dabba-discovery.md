@@ -2,8 +2,10 @@
 
 | | |
 |---|---|
+| **Status** | Draft — not confirmed with client. Superseded in detail by `docs/02-brd/requirement-brd.md` |
 | **Source** | `Dabba discovery call.docx` (auto-generated transcript, about 5 min, ended early) |
-| **Status** | Draft for planning. Nothing here has been confirmed with the client yet |
+| **Owner** | Founder (client product owner) |
+| **Last updated** | 2026-12-17 |
 | **Purpose** | Pull the requirements, business rules and open questions out of the call, so the full BRD and the next client session can be planned |
 
 ---
