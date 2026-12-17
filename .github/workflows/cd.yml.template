@@ -1,0 +1,69 @@
+# INACTIVE TEMPLATE: GitHub only runs *.yml / *.yaml files, so this file does nothing.
+# `/deploy-strategy generate` turns it into cd.yml once ADR-0002 (hosting, IaC, environments) is Accepted.
+# Placeholders in <angle brackets> come from that ADR. Golden rule 8: Claude never runs a deploy itself.
+#
+# Flow: build the image once (tag = git sha) → dev (auto) → stage (FDE approval) → prod (client approval).
+# Migrations run as a separate step before the new version takes traffic.
+
+name: CD
+
+on:
+  push:
+    branches: [<default-branch>]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environment to promote to
+        type: choice
+        options: [stage, prod]
+
+permissions:
+  contents: read
+  id-token: write # GitHub OIDC → AWS role, no long-lived keys
+
+env:
+  AWS_REGION: <region, e.g. ap-south-1 (Q-026)>
+  ECR_REGISTRY: <account>.dkr.ecr.<region>.amazonaws.com
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: <arn:aws:iam::<account>:role/<ci-build-role>>
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - run: |
+          docker build -f apps/api/Dockerfile -t $ECR_REGISTRY/dabba-api:${{ github.sha }} .
+          docker push $ECR_REGISTRY/dabba-api:${{ github.sha }}
+      - run: |
+          npm ci && npm run build -w @dabba/shared && npm run build -w @dabba/web
+          # upload apps/web/dist as an artifact for the deploy jobs
+
+  deploy-dev:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "<run migrations as a one-off task, then deploy image ${{ needs.build.outputs.image_tag }}>"
+      - run: echo "<sync web build to S3 + invalidate CloudFront>"
+      - run: echo "<run Playwright @smoke against the dev URL>"
+
+  deploy-stage:
+    needs: [build, deploy-dev]
+    runs-on: ubuntu-latest
+    environment: stage # protection rule: FDE approval
+    steps:
+      - run: echo "<migrate → deploy same image → smoke + regression>"
+
+  deploy-prod:
+    needs: [build, deploy-stage]
+    runs-on: ubuntu-latest
+    environment: production # protection rule: client tech owner approval
+    steps:
+      - run: echo "<migrate → deploy same image (rolling / blue-green per ADR) → smoke → watch alarms>"

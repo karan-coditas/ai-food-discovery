@@ -1,0 +1,141 @@
+# CI: runs on every PR and on pushes to the integration branches.
+# Order (.claude/rules/infra-aws-docker.md): install → lint → typecheck → unit → integration
+# (real Postgres) → build → e2e (Playwright headless) → image build → scan.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master, main, dabba-master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+  DATABASE_URL: postgres://dabba:dabba_ci_only@localhost:5432/dabba
+  LOG_LEVEL: warn
+
+jobs:
+  quality:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+
+  integration:
+    name: Integration tests + migrations (Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: quality
+    services:
+      db:
+        image: postgres:16.16-alpine
+        env:
+          POSTGRES_USER: dabba
+          POSTGRES_PASSWORD: dabba_ci_only
+          POSTGRES_DB: dabba
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U dabba -d dabba"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Migrations up, down, up (prove reversibility)
+        run: npm run db:migrate && npm run db:migrate:down:all && npm run db:migrate
+      - run: npm run test
+
+  e2e:
+    name: Playwright E2E (headless)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: quality
+    services:
+      db:
+        image: postgres:16.16-alpine
+        env:
+          POSTGRES_USER: dabba
+          POSTGRES_PASSWORD: dabba_ci_only
+          POSTGRES_DB: dabba
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U dabba -d dabba"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - run: npm run db:migrate
+      - run: npm run build
+      - name: Run Playwright (PRs run @smoke; pushes run everything)
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            npm run test:e2e -- --grep @smoke
+          else
+            npm run test:e2e
+          fi
+        env:
+          CI: 'true'
+          CORS_ORIGIN: http://localhost:5180
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 14
+
+  images:
+    name: Build and scan images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [integration, e2e]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Dependency audit (production deps, high+)
+        run: npm audit --omit=dev --audit-level=high
+      - run: docker build -f apps/api/Dockerfile -t dabba-api:${{ github.sha }} .
+      - run: docker build -f apps/web/Dockerfile -t dabba-web:${{ github.sha }} .
+      - name: Scan api image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: dabba-api:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Scan web image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: dabba-web:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
