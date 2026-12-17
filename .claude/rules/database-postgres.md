@@ -14,7 +14,7 @@ paths:
 - **Never edit a migration that has been applied** anywhere outside your machine. Write a new one instead.
 - Every migration has a working **down**, or documents why it can't be reversed (and that needs sign-off).
 - Changes that remove things (drop or rename a column or table) follow **expand → migrate → contract** across releases. Never drop in the same release that stops writing.
-- Name migrations `YYYYMMDDHHMM_<verb>_<object>.sql` (or the tool's equivalent), and put the REQ id in a header comment.
+- Migrations are SQL files run by node-pg-migrate (ADR-0001), with `-- Up Migration` and `-- Down Migration` sections. Create them with `npm run db:migrate:create -- <verb>-<object>` (UTC timestamp prefix, e.g. `20261217100000000_create-subscriptions.sql`), and put the REQ id in a header comment.
 
 ## Types and modelling
 - Primary keys: `uuid` (generated in the DB) or `bigint identity`. Pick one per project and record it in an ADR.

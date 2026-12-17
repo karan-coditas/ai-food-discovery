@@ -26,8 +26,16 @@
   - `docs/open-questions.md`
   - `docs/decisions-log.md`
   - `docs/02-brd/modules/index.md`
+  - `docs/05-test-plans/index.md`
+  - `docs/06-design/index.md`
+  - `docs/07-tasks/index.md`
+  - `docs/09-reviews/index.md`
 - IDs are never reused or renumbered. A withdrawn item keeps its ID and gets status `Withdrawn`.
-- Commit messages and PR titles start with the REQ id.
+- Commit messages and PR titles start with the REQ id (`REQ-012: …`). Doc-only: `docs: …`. Platform work under a waiver: `chore(D-NNN): …`.
+- The chain must stay walkable both ways: BRD id → module → REQ/AC → TC → task → test → PR → review.
+
+## Independent review
+- Reviews that gate a stage (story review, test verification, code, security, UX) go to the matching agent in `.claude/agents/`, so the reviewer is not anchored on the author's reasoning. Give it the files and ids, not your conclusion.
 
 ## Communication
 - Claude **drafts**. It never sends email, chat messages or tickets to the client, and never posts anything outside the repo unless the user explicitly asks for that specific action.
