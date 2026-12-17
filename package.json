@@ -1,0 +1,45 @@
+{
+  "name": "ai-food-discovery",
+  "private": true,
+  "type": "module",
+  "description": "Dabba: home-cooked meal subscription marketplace (FDE engagement monorepo)",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web",
+    "e2e"
+  ],
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "postinstall": "npm run build -w @dabba/shared",
+    "dev": "concurrently -k -n shared,api,web -c gray,blue,magenta \"npm run dev -w @dabba/shared\" \"npm run dev -w @dabba/api\" \"npm run dev -w @dabba/web\"",
+    "build": "npm run build -w @dabba/shared && npm run build -w @dabba/api && npm run build -w @dabba/web",
+    "lint": "eslint . --max-warnings=0 && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:unit": "npm run test:unit --workspaces --if-present",
+    "test:e2e": "npm run e2e -w @dabba/e2e --",
+    "db:migrate": "node-pg-migrate up --migrations-dir db/migrations --use-glob=false --migration-file-language sql --envPath .env",
+    "db:migrate:down": "node-pg-migrate down --migrations-dir db/migrations --migration-file-language sql --envPath .env",
+    "db:migrate:down:all": "node-pg-migrate down 0 --migrations-dir db/migrations --migration-file-language sql --envPath .env",
+    "db:migrate:create": "node-pg-migrate create --migrations-dir db/migrations --migration-file-language sql --migration-filename-format utc"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^16.5.0",
+    "node-pg-migrate": "^9.0.1",
+    "pg": "^8.23.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

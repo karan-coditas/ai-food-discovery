@@ -1,0 +1,50 @@
+# Local development and CI only (.claude/rules/infra-aws-docker.md).
+#   docker compose up -d db          # just Postgres; run api/web with npm run dev
+#   docker compose up -d --build     # everything in containers: web on :8080
+name: dabba
+
+services:
+  db:
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dabba}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dabba_local_only}
+      POSTGRES_DB: ${POSTGRES_DB:-dabba}
+    ports:
+      - '${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: info
+      API_PORT: 3000
+      CORS_ORIGIN: http://localhost:8080
+      DATABASE_URL: postgres://${POSTGRES_USER:-dabba}:${POSTGRES_PASSWORD:-dabba_local_only}@db:5432/${POSTGRES_DB:-dabba}
+    ports:
+      - '4310:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - '8080:8080'
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:

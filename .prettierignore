@@ -1,0 +1,11 @@
+# Docs and agent config are hand-formatted (wide tables); don't reflow them.
+docs/
+.claude/
+conversations/
+*.md
+# Generated
+dist/
+coverage/
+playwright-report/
+test-results/
+package-lock.json

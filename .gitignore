@@ -1,0 +1,37 @@
+# Dependencies and builds
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Env and secrets (commit .env.example only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Test output
+playwright-report/
+test-results/
+blob-report/
+e2e/.auth/
+docs/06-design/ux-reviews/screenshots/
+
+# IaC state and local overrides
+.terraform/
+*.tfstate
+*.tfstate.*
+cdk.out/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# Claude local settings
+.claude/settings.local.json
