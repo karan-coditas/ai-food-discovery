@@ -52,4 +52,4 @@ Split a requirements doc into cohesive, buildable modules. Output: `docs/02-brd/
 7. **Open questions** raised by the split, also appended to `docs/open-questions.md`
 
 ## Finish
-Report the number of modules, the P1 module list, the coverage result, and the paths written. Suggest `/new-requirement M-NN` to start the first P1 module.
+Report the number of modules, the P1 module list, the coverage result, and the paths written. Suggest `/story-map M-NN` to break the first P1 module into stories and REQs.

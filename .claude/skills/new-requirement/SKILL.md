@@ -34,4 +34,4 @@ Create `docs/03-requirements/REQ-NNN-<slug>.md` from `template.md` in this folde
    - Add a row to `docs/03-requirements/index.md`: `REQ | Title | Source ids | Module | Pri | Status | Spec | ADRs | PR/Tests`.
    - If there is a module file, add the REQ to its "Requirements derived" table.
    - Append new questions to `docs/open-questions.md`.
-8. **Report** the REQ id and path, the number of ACs, the open questions (TBDs), the impact summary, and the next step: `/spec REQ-NNN` (or straight to the build for trivial changes with approved ACs).
+8. **Report** the REQ id and path, the number of ACs, the open questions (TBDs), the impact summary, and the next step: `/test-plan REQ-NNN`, then `/spec REQ-NNN` (UI changes also `/module-layout`). For a whole module at once, use `/story-map M-NN` instead.

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft — not confirmed with client |
-| **Source** | `<path to source>` (<auto transcript / notes>, <duration>, <complete / ended early>) |
+| **Source** | S1 `<transcript path>` (<auto transcript>, <duration>, <complete / ended early>) · S2 `<details doc path>` (<type, version/date>) |
 | **Owner** | <client product owner role> |
 | **Last updated** | YYYY-MM-DD |
 | **Purpose** | Pull out requirements, business rules and open questions so the full BRD and the next client session can be planned |
@@ -58,22 +58,30 @@ Each one needs an owner and a decision before the full BRD.
 |---|---|---|---|
 | Q-NNN | | | |
 
-## 8. Transcript corrections assumed
+## 8. Source reconciliation
+
+Only when there is more than one source. Conflicts are never resolved here: each one has a question.
+
+| # | Topic | S1 (transcript) says | S2 (details doc) says | Status | Used in this draft as | Q |
+|---|---|---|---|---|---|---|
+| 1 | | | | Agrees / Conflicts / Only in S1 / Only in S2 | | Q-NNN |
+
+## 9. Transcript corrections assumed
 
 | Transcript says | Read as |
 |---|---|
 | | |
 
-## 9. Next steps (FDE)
+## 10. Next steps (FDE)
 
 1. Send a recap with the §7 questions (`/client-update recap`) and book a follow-up.
 2. Ask for the client's existing artefacts: <sheets, process docs, data exports, pilot results>.
 3. Run decision workshops for the BRs that block the data model.
 4. Map the end-to-end daily or transaction timeline and the points where exceptions enter it.
 5. Propose MVP phasing.
-6. Write the full BRD, then run `/ba-phase-review`.
+6. Write the full BRD, then run `/ba-phase-review`, `/brd-module-splitter` and `/story-map M-NN`.
 7. Agree success metrics.
 
-## 10. Key risks
+## 11. Key risks
 
 - **<Risk>**: <why, and what it would cause>.
